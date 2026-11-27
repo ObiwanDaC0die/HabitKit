@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="A calm, private habit tracker for building consistency one day at a time.">
+  <title>HabitKit — Daily habit tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101114;--panel:#181a1f;--panel2:#202228;--line:#2b2e35;--text:#f4f4f5;--muted:#999ba5;--soft:#c7c8cf;--accent:#a78bfa;--accent2:#8b70f3;--good:#9be15d;--shadow:0 18px 55px #0005}
+    [data-theme="light"]{color-scheme:light;--bg:#f5f5f7;--panel:#fff;--panel2:#f0f0f4;--line:#e5e5eb;--text:#202127;--muted:#777985;--soft:#4f515a;--accent:#7456df;--accent2:#6243d0;--good:#4c9a3c;--shadow:0 18px 55px #2221}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .shell{max-width:1120px;margin:auto;padding:28px 28px 60px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:40px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:20px;letter-spacing:-.4px}.logo{width:36px;height:36px;border-radius:12px;background:var(--accent);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(3,5px);align-content:center;justify-content:center;gap:3px}.logo i{display:block;border-radius:2px;background:#fff}.top-actions{display:flex;gap:9px;align-items:center}.icon-button,.quiet-button,.primary-button,.tab,.date-button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 13px}.icon-button{width:42px;height:42px;padding:0;font-size:18px}.quiet-button{color:var(--soft)}.primary-button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:11px 16px}.primary-button:hover{background:var(--accent2)}.icon-button:hover,.quiet-button:hover,.date-button:hover{border-color:var(--accent)}
+    .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1.6px;font-size:11px}.intro h1{font-size:clamp(30px,5vw,42px);letter-spacing:-1.6px;line-height:1.12;margin:6px 0 8px}.intro p{color:var(--muted);margin:0}.date-nav{display:flex;align-items:center;gap:8px;white-space:nowrap}.date-button{height:40px;padding:7px 11px}.date-label{min-width:120px;text-align:center;font-weight:650}
+    .summary{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;margin:24px 0}.summary-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-height:104px}.summary-card .label{color:var(--muted);font-size:13px}.summary-card .value{font-size:29px;font-weight:760;letter-spacing:-1px;margin-top:2px}.summary-card .hint{color:var(--muted);font-size:12px}.ring-row{display:flex;align-items:center;gap:15px}.ring{--pct:0;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--pct)*1%),var(--panel2) 0);display:grid;place-items:center;position:relative;flex:none}.ring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel)}.ring span{z-index:1;font-size:12px;font-weight:700}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}.section-head h2{font-size:19px;letter-spacing:-.4px;margin:0}.section-head p{color:var(--muted);font-size:13px;margin:3px 0 0}.view-switch{display:flex;gap:5px;background:var(--panel);padding:4px;border-radius:12px;border:1px solid var(--line)}.tab{border:0;background:transparent;color:var(--muted);padding:7px 12px}.tab.active{background:var(--panel2);color:var(--text);font-weight:650}
+    .habit-list{display:grid;gap:12px}.habit-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px 18px;display:grid;grid-template-columns:minmax(185px,1.15fr) minmax(150px,1fr) auto;gap:18px;align-items:center;transition:border-color .16s}.habit-card:hover{border-color:#55515f}.habit-main{display:flex;align-items:center;gap:12px;min-width:0}.habit-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:none;background:color-mix(in srgb,var(--habit-color) 18%,transparent)}.habit-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.habit-meta{color:var(--muted);font-size:12px;margin-top:2px}.mini-grid{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;max-width:255px}.cell{aspect-ratio:1;border-radius:3px;background:var(--panel2);min-width:5px}.cell.done{background:var(--habit-color)}.cell.partial{background:color-mix(in srgb,var(--habit-color) 48%,var(--panel2))}.habit-action{display:flex;align-items:center;justify-content:flex-end;gap:8px}.check-button{border:1px solid var(--line);background:var(--panel2);height:42px;min-width:105px;border-radius:12px;padding:0 13px;font-weight:650}.check-button.done{background:color-mix(in srgb,var(--habit-color) 22%,var(--panel));border-color:color-mix(in srgb,var(--habit-color) 55%,var(--line));color:var(--habit-color)}.dots-button{border:0;background:transparent;color:var(--muted);font-size:20px;width:32px;height:40px;border-radius:8px}.dots-button:hover{background:var(--panel2)}
+    .empty{border:1px dashed var(--line);border-radius:18px;padding:48px 20px;text-align:center;background:var(--panel)}.empty-icon{font-size:30px;margin-bottom:8px}.empty h3{margin:0 0 6px}.empty p{margin:0 auto 18px;color:var(--muted);max-width:390px}.empty .primary-button{display:inline-block}
+    .insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.insight-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.insight-card h3{font-size:15px;margin:0 0 6px}.insight-card p{color:var(--muted);font-size:13px;margin:0}.bars{height:135px;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid var(--line);padding-top:20px;margin-top:14px}.bar-col{height:100%;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}.bar{width:min(28px,72%);min-height:3px;background:var(--accent);border-radius:6px 6px 2px 2px}.bar-label{font-size:10px;color:var(--muted)}.habit-stat-list{display:grid;gap:12px;margin-top:15px}.habit-stat{display:flex;align-items:center;gap:10px}.stat-dot{width:9px;height:9px;border-radius:50%;flex:none}.stat-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stat-number{font-weight:700}.heatmap-wrap{overflow-x:auto;padding:8px 0}.year-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:4px;min-width:max-content}.year-grid .cell{border-radius:3px}.year-months{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:7px}.year-weekdays{position:absolute;left:-9999px}
+    .footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:12px}.footer button{background:none;border:0;color:var(--muted);padding:0;text-decoration:underline;text-underline-offset:3px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#272930;color:#fff;border:1px solid #444750;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);transition:.2s;z-index:20}.toast.show{transform:translate(-50%,0);opacity:1}
+    dialog{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--panel);color:var(--text);width:min(480px,calc(100% - 28px));box-shadow:var(--shadow)}dialog::backdrop{background:#050608b8;backdrop-filter:blur(4px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:19px;margin:0}.dialog-body{padding:20px 22px}.form-grid{display:grid;gap:15px}.field label{display:block;font-size:12px;font-weight:650;color:var(--soft);margin-bottom:6px}.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.day-picker{display:flex;gap:6px;flex-wrap:wrap}.day-chip{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 9px;color:var(--muted);font-size:12px}.day-chip.selected{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 18%,var(--bg))}.dialog-actions{display:flex;justify-content:space-between;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}.dialog-actions-right{display:flex;gap:8px}.danger{color:#f28b82}.inline-note{font-size:12px;color:var(--muted);margin:0}.color-row{display:flex;gap:8px}.color-choice{width:25px;height:25px;border:2px solid transparent;border-radius:50%;padding:0}.color-choice.selected{outline:2px solid var(--text);outline-offset:2px}.hidden{display:none!important}
+    @media(max-width:760px){.shell{padding:20px 16px 40px}.topbar{margin-bottom:30px}.intro{align-items:flex-start;flex-direction:column}.date-nav{width:100%;justify-content:flex-start}.summary{grid-template-columns:1fr 1fr}.summary-card:first-child{grid-column:span 2}.habit-card{grid-template-columns:1fr auto;gap:12px}.mini-grid{grid-column:1/-1;grid-row:2;max-width:none;grid-template-columns:repeat(15,1fr)}.habit-action{grid-column:2;grid-row:1}.habit-main{grid-column:1;grid-row:1}.insight-grid{grid-template-columns:1fr}.footer{flex-direction:column}}
+    @media(max-width:420px){.summary-card{padding:14px}.summary-card .value{font-size:25px}.top-actions .quiet-button{display:none}.date-label{min-width:102px}.check-button{min-width:92px}.habit-card{padding:14px}.mini-grid{gap:3px}.cell{border-radius:2px}}
+  </style>
+</head>
+<body>
+  <main class="shell" id="app">
+    <header class="topbar">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>HabitKit</span></div>
+      <div class="top-actions">
+        <button class="quiet-button" id="backupBtn" type="button">Backup data</button>
+        <button class="icon-button" id="themeBtn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">☼</button>
+        <button class="primary-button" id="addBtn" type="button">＋ Add habit</button>
+      </div>
+    </header>
+    <section class="intro">
+      <div><div class="eyebrow">Your daily rhythm</div><h1 id="greeting">A little progress, every day.</h1><p>Build a rhythm that works for your life. Your progress belongs to you.</p></div>
+      <div class="date-nav" aria-label="Choose a date">
+        <button class="date-button" id="prevDay" aria-label="Previous day">←</button>
+        <div class="date-label" id="dateLabel"></div>
+        <button class="date-button" id="nextDay" aria-label="Next day">→</button>
+        <button class="date-button" id="todayBtn">Today</button>
+      </div>
+    </section>
+    <section class="summary" id="summary" aria-label="Progress summary"></section>
+    <section class="section-head">
+      <div><h2 id="sectionTitle">Your habits</h2><p id="sectionHint">A check-in is enough. Keep showing up.</p></div>
+      <div class="view-switch" role="tablist" aria-label="Main view">
+        <button class="tab active" id="todayTab" role="tab" aria-selected="true">Today</button>
+        <button class="tab" id="insightsTab" role="tab" aria-selected="false">Insights</button>
+      </div>
+    </section>
+    <section id="todayView"><div class="habit-list" id="habitList"></div></section>
+    <section id="insightsView" class="hidden"></section>
+    <footer class="footer"><span>Private by design · Your data stays in this browser</span><span><button id="restoreBtn" type="button">Restore backup</button> · <button id="aboutBtn" type="button">How your data works</button></span><input id="fileInput" type="file" accept="application/json,.json" class="hidden" aria-label="Choose a backup file"></footer>
+  </main>
+  <dialog id="habitDialog">
+    <form id="habitForm">
+      <div class="dialog-head"><h2 id="formTitle">Create a habit</h2><button class="dots-button" type="button" data-close="habitDialog" aria-label="Close">×</button></div>
+      <div class="dialog-body"><div class="form-grid">
+        <div class="field"><label for="habitName">Habit name</label><input id="habitName" maxlength="48" required placeholder="e.g. Read before bed"></div>
+        <div class="field"><label for="habitDescription">Why does it matter? <span class="inline-note">(optional)</span></label><input id="habitDescription" maxlength="90" placeholder="A short reminder to yourself"></div>
+        <div class="two-col">
+          <div class="field"><label for="habitType">Track it as</label><select id="habitType"><option value="check">Done / not done</option><option value="target">A measurable target</option><option value="weekly">Times per week</option></select></div>
+          <div class="field hidden" id="targetField"><label for="habitTarget">Target amount</label><input type="number" min="1" max="99999" id="habitTarget" value="20"></div>
+        </div>
+        <div class="field hidden" id="unitField"><label for="habitUnit">Unit (e.g. pages, minutes)</label><input id="habitUnit" maxlength="18" placeholder="minutes"></div>
+        <div class="field hidden" id="weeklyField"><label for="weeklyTarget">Goal each week</label><input type="number" id="weeklyTarget" min="1" max="7" value="3"></div>
+        <div class="field" id="scheduleField"><label>Active days</label><div class="day-picker" id="dayPicker" aria-label="Choose active days"></div><p class="inline-note" style="margin-top:7px">Leave every day selected for a daily habit.</p></div>
+        <div class="field"><label>Color</label><div class="color-row" id="colorPicker"></div></div>
+        <div class="field"><label for="habitIcon">Icon or emoji</label><input id="habitIcon" maxlength="4" value="✦" aria-label="Habit icon"></div>
+      </div></div>
+      <div class="dialog-actions"><button type="button" id="deleteHabitBtn" class="quiet-button danger hidden">Delete</button><div class="dialog-actions-right"><button type="button" data-close="habitDialog" class="quiet-button">Cancel</button><button class="primary-button" type="submit">Save habit</button></div></div>
+    </form>
+  </dialog>
+  <dialog id="numberDialog">
+    <form id="numberForm"><div class="dialog-head"><h2 id="numberTitle">Log progress</h2><button class="dots-button" type="button" data-close="numberDialog" aria-label="Close">×</button></div><div class="dialog-body"><div class="field"><label id="numberLabel" for="numberValue">Amount completed</label><input id="numberValue" type="number" min="0" step="any" required></div><p class="inline-note" id="numberHelp" style="margin-top:10px"></p></div><div class="dialog-actions"><span></span><div class="dialog-actions-right"><button type="button" data-close="numberDialog" class="quiet-button">Cancel</button><button class="primary-button" type="submit">Save progress</button></div></div></form>
+  </dialog>
+  <dialog id="infoDialog"><div class="dialog-head"><h2>About your data</h2><button class="dots-button" type="button" data-close="infoDialog" aria-label="Close">×</button></div><div class="dialog-body"><p>Your habits and check-ins are saved in this browser on this device. They are not uploaded to a server.</p><p>Use <strong>Backup data</strong> to download a copy before clearing browser data or switching devices. Use <strong>Restore backup</strong> to load that file later.</p><p class="inline-note">Private storage means your browser does not automatically sync this data between devices.</p></div><div class="dialog-actions"><span></span><button class="quiet-button" type="button" data-close="infoDialog">Got it</button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function(){
+      const KEY="habitkit.data.v1", THEME="habitkit.theme";
+      const COLORS=["#a78bfa","#8bd6c5","#f2a6c9","#f5b84b","#66c7e8","#f28b82","#9be15d","#87a7ff"];
+      const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const $=id=>document.getElementById(id);
+      const todayISO=()=>{const d=new Date();return iso(d)};
+      const iso=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day};
+      const parseISO=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+      const addDays=(s,n)=>{const d=parseISO(s);d.setDate(d.getDate()+n);return iso(d)};
+      const fmtDate=s=>parseISO(s).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+      const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      let data=loadData(), selected=todayISO(), editing=null, numberHabit=null, currentView="today", selectedColor=COLORS[0], toastTimer;
+      function loadData(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.version===1&&Array.isArray(d.habits))return d}catch(e){}return {version:1,habits:[]}}
+      function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+      function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)}
+      function active(){return data.habits.filter(h=>!h.archived)}
+      function dayNum(s){return parseISO(s).getDay()}
+      function scheduled(h,s){if(h.type==="weekly")return true;return !h.days||h.days.includes(dayNum(s))}
+      function entry(h,s){return h.records&&h.records[s]!==undefined?h.records[s]:0}
+      function complete(h,s){const v=entry(h,s);return h.type==="target"?v>=h.target:Number(v)>0}
+      function dateLabel(){ $("dateLabel").textContent=selected===todayISO()?"Today · "+parseISO(selected).toLocaleDateString(undefined,{month:"short",day:"numeric"}):fmtDate(selected)}
+      function currentStreak(h){
+        let d=todayISO();if(complete(h,d)===false&&selected!==d)d=addDays(d,-1);
+        let count=0,limit=500;
+        while(limit--){if(!scheduled(h,d)){d=addDays(d,-1);continue}if(complete(h,d)){count++;d=addDays(d,-1)}else break}
+        return count;
+      }
+      function weekCount(h,s){
+        const d=parseISO(s),dow=d.getDay(),start=addDays(s,-dow);let n=0;
+        for(let i=0;i<7;i++){const day=addDays(start,i);if(Number(entry(h,day))>0)n++}
+        return n;
+      }
+      function dueHabits(s){return active().filter(h=>h.type==="weekly"?true:scheduled(h,s))}
+      function renderSummary(){
+        const due=dueHabits(selected),done=due.filter(h=>complete(h,selected)).length,pct=due.length?Math.round(done/due.length*100):0;
+        const week=active().reduce((sum,h)=>sum+(h.type==="weekly"?Math.min(weekCount(h,selected),h.weeklyTarget):complete(h,selected)?1:0),0);
+        $("summary").innerHTML='<div class="summary-card"><div class="ring-row"><div class="ring" style="--pct:'+pct+'"><span>'+pct+'%</span></div><div><div class="label">Today’s progress</div><div class="value">'+done+' <span style="font-size:16px;color:var(--muted);font-weight:500">of '+due.length+'</span></div><div class="hint">'+(due.length?"Every small step counts":"Add a habit to begin")+'</div></div></div></div><div class="summary-card"><div class="label">Active habits</div><div class="value">'+active().length+'</div><div class="hint">Your current rhythm</div></div><div class="summary-card"><div class="label">This week</div><div class="value">'+week+'</div><div class="hint">Check-ins recorded</div></div>';
+      }
+      function miniGrid(h){
+        let html='<div class="mini-grid" role="img" aria-label="Recent activity for '+esc(h.name)+'">';
+        for(let i=20;i>=0;i--){const s=addDays(selected,-i),v=entry(h,s),state=complete(h,s)?"done":Number(v)>0?"partial":"";html+='<span class="cell '+state+'" title="'+fmtDate(s)+': '+(v?esc(v):"no check-in")+'" style="--habit-color:'+h.color+'"></span>'}
+        return html+'</div>';
+      }
+      function card(h){
+        const v=entry(h,selected),isDone=complete(h,selected),isToday=selected===todayISO();
+        let label=h.type==="target"?(v?esc(v)+" / "+h.target+" "+esc(h.unit||""):"Log progress"):h.type==="weekly"?(weekCount(h,selected)>=h.weeklyTarget?"Weekly goal met":"Log check-in"):(isDone?"Completed":"Mark done");
+        const cls=(isDone||h.type==="weekly"&&weekCount(h,selected)>=h.weeklyTarget)?"check-button done":"check-button";
+        return '<article class="habit-card" style="--habit-color:'+h.color+'"><div class="habit-main"><div class="habit-icon" aria-hidden="true">'+esc(h.icon||"✦")+'</div><div style="min-width:0"><div class="habit-name">'+esc(h.name)+'</div><div class="habit-meta">'+esc(h.description||scheduleLabel(h))+(h.type==="weekly"?" · "+weekCount(h,selected)+"/"+h.weeklyTarget+" this week":"")+'</div></div></div>'+miniGrid(h)+'<div class="habit-action"><button type="button" class="'+cls+'" data-action="check" data-id="'+h.id+'" aria-label="'+esc(label)+" · "+esc(h.name)+'">'+(isDone&&h.type==="check"?"✓ ":"")+label+'</button><button class="dots-button" type="button" data-action="edit" data-id="'+h.id+'" aria-label="Edit '+esc(h.name)+'">···</button></div></article>';
+      }
+      function scheduleLabel(h){if(h.type==="weekly")return h.weeklyTarget+" times each week";if(!h.days||h.days.length===7)return "Every day";if(h.days.length===5&&[1,2,3,4,5].every(x=>h.days.includes(x)))return "Weekdays";return h.days.map(n=>DAYS[n]).join(", ")}
+      function renderToday(){
+        const list=$("habitList"),habits=active(),due=dueHabits(selected);
+        if(!habits.length){list.innerHTML='<div class="empty"><div class="empty-icon">✦</div><h3>Make room for a good rhythm</h3><p>Add one small habit you want to practice. You can shape your routine as you go.</p><button class="primary-button" type="button" data-action="add">＋ Create your first habit</button></div>';return}
+        const sorted=[...due,...habits.filter(h=>!due.includes(h))];list.innerHTML=sorted.map(card).join("");
+      }
+      function last7(){
+        const days=[];for(let i=6;i>=0;i--)days.push(addDays(todayISO(),-i));return days
+      }
+      function renderInsights(){
+        const hs=active(),days=last7(),counts=days.map(s=>dueHabits(s).filter(h=>complete(h,s)).length),max=Math.max(1,...days.map(s=>dueHabits(s).length));
+        const bars=days.map((s,i)=>'<div class="bar-col" title="'+fmtDate(s)+': '+counts[i]+' completed"><div class="bar" style="height:'+Math.max(4,counts[i]/max*100)+'%"></div><span class="bar-label">'+parseISO(s).toLocaleDateString(undefined,{weekday:"short"}).slice(0,1)+'</span></div>').join("");
+        let stats=hs.length?hs.map(h=>'<div class="habit-stat"><span class="stat-dot" style="background:'+h.color+'"></span><span class="stat-label">'+esc(h.name)+'</span><span class="stat-number">'+currentStreak(h)+' day'+(currentStreak(h)===1?"":"s")+'</span></div>').join(""):'<p>Add a habit to start seeing your progress here.</p>';
+        const focus=hs[0];
+        $("insightsView").innerHTML='<div class="insight-grid"><article class="insight-card"><h3>Check-ins this week</h3><p>Your daily progress across the last seven days.</p><div class="bars" aria-label="Bar chart of completions over the last seven days">'+bars+'</div></article><article class="insight-card"><h3>Current rhythms</h3><p>Consistency grows with each return.</p><div class="habit-stat-list">'+stats+'</div></article>'+(focus?'<article class="insight-card" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h3>'+esc(focus.name)+' · this year</h3><p>Each square represents a day. Past progress stays here, even when you take a break.</p></div><select id="heatmapHabit" aria-label="Choose habit" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;max-width:45%">'+hs.map(h=>'<option value="'+h.id+'" '+(h.id===focus.id?"selected":"")+'>'+esc(h.name)+'</option>').join("")+'</select></div><div id="heatmap"></div></article>':'')+'</div>';
+        if(focus)renderHeatmap(focus);
+      }
+      function renderHeatmap(h){
+        const now=parseISO(todayISO()),start=new Date(now.getFullYear(),0,1,12);start.setDate(start.getDate()-start.getDay());
+        const end=new Date(now.getFullYear(),11,31,12);end.setDate(end.getDate()+(6-end.getDay()));
+        const cells=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){const s=iso(d),v=entry(h,s),done=complete(h,s);cells.push('<span class="cell '+(done?"done":Number(v)>0?"partial":"")+'" style="--habit-color:'+h.color+'" title="'+fmtDate(s)+': '+(v?esc(v):"no check-in")+'"></span>')}
+        let months="";for(let m=0;m<12;m++)months+='<span>'+new Date(now.getFullYear(),m,1).toLocaleDateString(undefined,{month:"short"})+'</span>';
+        $("heatmap").innerHTML='<div class="year-months">'+months+'</div><div class="heatmap-wrap"><div class="year-grid">'+cells.join("")+'</div></div>';
+      }
+      function render(){
+        document.documentElement.dataset.theme=localStorage.getItem(THEME)||"dark";
+        dateLabel();renderSummary();
+        $("todayView").classList.toggle("hidden",currentView!=="today");$("insightsView").classList.toggle("hidden",currentView!=="insights");
+        $("todayTab").classList.toggle("active",currentView==="today");$("todayTab").setAttribute("aria-selected",currentView==="today");
+        $("insightsTab").classList.toggle("active",currentView==="insights");$("insightsTab").setAttribute("aria-selected",currentView==="insights");
+        $("sectionTitle").textContent=currentView==="today"?"Your habits":"Your progress";
+        $("sectionHint").textContent=currentView==="today"?"A check-in is enough. Keep showing up.":"Patterns matter more than perfect streaks.";
+        if(currentView==="today")renderToday();else renderInsights();
+      }
+      function openForm(h){
+        editing=h?h.id:null;selectedColor=h?h.color:COLORS[0];$("formTitle").textContent=h?"Edit habit":"Create a habit";$("habitName").value=h?h.name:"";$("habitDescription").value=h?h.description||"":"";
+        $("habitType").value=h?h.type:"check";$("habitTarget").value=h?h.target||20:20;$("habitUnit").value=h?h.unit||"minutes":"";
+        $("weeklyTarget").value=h?h.weeklyTarget||3:3;$("habitIcon").value=h?h.icon||"✦":"✦";$("deleteHabitBtn").classList.toggle("hidden",!h);
+        buildDays(h?h.days:[0,1,2,3,4,5,6]);buildColors();syncForm();$("habitDialog").showModal();$("habitName").focus();
+      }
+      function buildDays(selectedDays){$("dayPicker").innerHTML=DAYS.map((d,i)=>'<button type="button" class="day-chip '+(selectedDays.includes(i)?"selected":"")+'" data-day="'+i+'" aria-pressed="'+selectedDays.includes(i)+'">'+d+'</button>').join("")}
+      function buildColors(){$("colorPicker").innerHTML=COLORS.map(c=>'<button type="button" class="color-choice '+(c===selectedColor?"selected":"")+'" style="background:'+c+'" aria-label="Choose '+c+'" data-color="'+c+'"></button>').join("")}
+      function syncForm(){const t=$("habitType").value;$("targetField").classList.toggle("hidden",t!=="target");$("unitField").classList.toggle("hidden",t!=="target");$("weeklyField").classList.toggle("hidden",t!=="weekly");$("scheduleField").classList.toggle("hidden",t==="weekly")}
+      function saveHabit(e){
+        e.preventDefault();const name=$("habitName").value.trim();if(!name)return;
+        const type=$("habitType").value,days=[...$("dayPicker").querySelectorAll(".selected")].map(x=>Number(x.dataset.day));
+        if(type!=="weekly"&&!days.length){toast("Choose at least one active day.");return}
+        const h={id:editing||("h"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),name,description:$("habitDescription").value.trim(),type,color:selectedColor,icon:$("habitIcon").value.trim()||"✦",days:type==="weekly"?[]:days,target:type==="target"?Math.max(1,Number($("habitTarget").value)||1):null,unit:type==="target"?$("habitUnit").value.trim():"",weeklyTarget:type==="weekly"?Math.min(7,Math.max(1,Number($("weeklyTarget").value)||1)):null,records:editing?data.habits.find(x=>x.id===editing).records:{},archived:false,created:todayISO()};
+        if(editing){const old=data.habits.find(x=>x.id===editing);h.archived=old.archived;h.created=old.created;data.habits=data.habits.map(x=>x.id===editing?h:x)}else data.habits.push(h);
+        save();$("habitDialog").close();render();toast(editing?"Habit updated":"Habit added");
+      }
+      function checkHabit(id){
+        const h=data.habits.find(x=>x.id===id);if(!h)return;
+        if(h.type==="target"){numberHabit=id;$("numberTitle").textContent=h.name;$("numberLabel").textContent="Amount completed ("+(h.unit||"units")+")";$("numberHelp").textContent="Target: "+h.target+" "+(h.unit||"");$("numberValue").value=entry(h,selected)||"";$("numberValue").max="";$("numberDialog").showModal();$("numberValue").focus();return}
+        if(h.type==="weekly"){h.records[selected]=Number(entry(h,selected))>0?0:1;if(!h.records[selected])delete h.records[selected];save();render();toast("Check-in saved");return}
+        if(complete(h,selected))delete h.records[selected];else h.records[selected]=1;
+        save();render();toast(complete(h,selected)?"Nice work — logged":"Check-in removed");
+      }
+      function saveNumber(e){e.preventDefault();const h=data.habits.find(x=>x.id===numberHabit);if(!h)return;const v=Math.max(0,Number($("numberValue").value)||0);if(v===0)delete h.records[selected];else h.records[selected]=v;save();$("numberDialog").close();render();toast(v>=h.target?"Target reached — well done":"Progress saved")}
+      function editHabit(id){openForm(data.habits.find(x=>x.id===id))}
+      function deleteHabit(){if(!editing)return;const h=data.habits.find(x=>x.id===editing);if(!confirm('Delete "'+h.name+'" and all of its history? This cannot be undone.'))return;data.habits=data.habits.filter(x=>x.id!==editing);save();$("habitDialog").close();render();toast("Habit deleted")}
+      function exportData(){
+        const payload={app:"HabitKit",version:1,exportedAt:new Date().toISOString(),habits:data.habits};
+        const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="habitkit-backup-"+todayISO()+".json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded");
+      }
+      function validateImport(obj){
+        if(!obj||obj.version!==1||!Array.isArray(obj.habits))throw new Error("This file is not a supported HabitKit backup.");
+        for(const h of obj.habits){if(!h||typeof h.id!=="string"||typeof h.name!=="string"||!["check","target","weekly"].includes(h.type)||!h.records||typeof h.records!=="object"||!Array.isArray(h.days))throw new Error("The backup has an invalid habit entry.");for(const [day,val] of Object.entries(h.records)){if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||typeof val!=="number"||val<0)throw new Error("The backup contains an invalid check-in.");}}
+      }
+      function restoreFile(file){
+        if(!file)return;const reader=new FileReader();
+        reader.onload=()=>{try{const obj=JSON.parse(reader.result);validateImport(obj);if(!confirm("Restore "+obj.habits.length+" habits from this backup? This replaces the habits currently stored in this browser."))return;data={version:1,habits:obj.habits};save();render();toast("Backup restored")}catch(err){alert(err.message||"Could not read that backup file.")}finally{$("fileInput").value=""}};
+        reader.onerror=()=>{alert("Could not read that file.");$("fileInput").value=""};reader.readAsText(file);
+      }
+      function setView(view){currentView=view;render()}
+      $("addBtn").addEventListener("click",()=>openForm());
+      $("habitForm").addEventListener("submit",saveHabit);$("numberForm").addEventListener("submit",saveNumber);$("deleteHabitBtn").addEventListener("click",deleteHabit);
+      $("habitType").addEventListener("change",syncForm);$("todayTab").addEventListener("click",()=>setView("today"));$("insightsTab").addEventListener("click",()=>setView("insights"));
+      $("prevDay").addEventListener("click",()=>{selected=addDays(selected,-1);render()});$("nextDay").addEventListener("click",()=>{if(selected<todayISO()){selected=addDays(selected,1);render()}});$("todayBtn").addEventListener("click",()=>{selected=todayISO();render()});
+      $("backupBtn").addEventListener("click",exportData);$("restoreBtn").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",e=>restoreFile(e.target.files[0]));$("aboutBtn").addEventListener("click",()=>$("infoDialog").showModal());
+      $("themeBtn").addEventListener("click",()=>{const next=(document.documentElement.dataset.theme==="dark"?"light":"dark");localStorage.setItem(THEME,next);render()});
+      document.addEventListener("click",e=>{
+        const close=e.target.closest("[data-close]");if(close){$(close.dataset.close).close();return}
+        const day=e.target.closest("[data-day]");if(day){day.classList.toggle("selected");day.setAttribute("aria-pressed",day.classList.contains("selected"));return}
+        const color=e.target.closest("[data-color]");if(color){selectedColor=color.dataset.color;buildColors();return}
+        const action=e.target.closest("[data-action]");if(action){if(action.dataset.action==="add")openForm();if(action.dataset.action==="check")checkHabit(action.dataset.id);if(action.dataset.action==="edit")editHabit(action.dataset.id);return}
+        if(e.target.id==="heatmapHabit"){const h=data.habits.find(x=>x.id===e.target.value);if(h)renderHeatmap(h)}
+      });
+      $("insightsView").addEventListener("change",e=>{if(e.target.id==="heatmapHabit"){const h=data.habits.find(x=>x.id===e.target.value);if(h)renderHeatmap(h)}});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape")return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="n"){e.preventDefault();openForm()}});
+      render();
+    })();
+  </script>
+</body>
+</html>
