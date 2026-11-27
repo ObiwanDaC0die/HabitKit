@@ -48,10 +48,12 @@
       <div class="view-switch" role="tablist" aria-label="Main view">
         <button class="tab active" id="todayTab" role="tab" aria-selected="true">Today</button>
         <button class="tab" id="insightsTab" role="tab" aria-selected="false">Insights</button>
+        <button class="tab" id="archiveTab" role="tab" aria-selected="false">Archived</button>
       </div>
     </section>
     <section id="todayView"><div class="habit-list" id="habitList"></div></section>
     <section id="insightsView" class="hidden"></section>
+    <section id="archiveView" class="hidden"><div class="habit-list" id="archiveList"></div></section>
     <footer class="footer"><span>Private by design · Your data stays in this browser</span><span><button id="restoreBtn" type="button">Restore backup</button> · <button id="aboutBtn" type="button">How your data works</button></span><input id="fileInput" type="file" accept="application/json,.json" class="hidden" aria-label="Choose a backup file"></footer>
   </main>
   <dialog id="habitDialog">
@@ -70,7 +72,7 @@
         <div class="field"><label>Color</label><div class="color-row" id="colorPicker"></div></div>
         <div class="field"><label for="habitIcon">Icon or emoji</label><input id="habitIcon" maxlength="4" value="✦" aria-label="Habit icon"></div>
       </div></div>
-      <div class="dialog-actions"><button type="button" id="deleteHabitBtn" class="quiet-button danger hidden">Delete</button><div class="dialog-actions-right"><button type="button" data-close="habitDialog" class="quiet-button">Cancel</button><button class="primary-button" type="submit">Save habit</button></div></div>
+      <div class="dialog-actions"><div style="display:flex;gap:8px"><button type="button" id="archiveHabitBtn" class="quiet-button hidden">Archive</button><button type="button" id="deleteHabitBtn" class="quiet-button danger hidden">Delete</button></div><div class="dialog-actions-right"><button type="button" data-close="habitDialog" class="quiet-button">Cancel</button><button class="primary-button" type="submit">Save habit</button></div></div>
     </form>
   </dialog>
   <dialog id="numberDialog">
@@ -134,6 +136,11 @@
         if(!habits.length){list.innerHTML='<div class="empty"><div class="empty-icon">✦</div><h3>Make room for a good rhythm</h3><p>Add one small habit you want to practice. You can shape your routine as you go.</p><button class="primary-button" type="button" data-action="add">＋ Create your first habit</button></div>';return}
         const sorted=[...due,...habits.filter(h=>!due.includes(h))];list.innerHTML=sorted.map(card).join("");
       }
+      function renderArchive(){
+        const archived=data.habits.filter(h=>h.archived),list=$("archiveList");
+        if(!archived.length){list.innerHTML='<div class="empty"><div class="empty-icon">▦</div><h3>No archived habits</h3><p>Habits you archive will be kept here with their progress. You can restore them whenever you want.</p></div>';return}
+        list.innerHTML=archived.map(h=>'<article class="habit-card" style="--habit-color:'+h.color+'"><div class="habit-main"><div class="habit-icon" aria-hidden="true">'+esc(h.icon||"✦")+'</div><div style="min-width:0"><div class="habit-name">'+esc(h.name)+'</div><div class="habit-meta">Archived · '+esc(h.description||scheduleLabel(h))+'</div></div></div>'+miniGrid(h)+'<div class="habit-action"><button class="check-button" type="button" data-action="restore" data-id="'+h.id+'">Restore</button><button class="dots-button" type="button" data-action="edit" data-id="'+h.id+'" aria-label="Edit '+esc(h.name)+'">···</button></div></article>').join("");
+      }
       function last7(){
         const days=[];for(let i=6;i>=0;i--)days.push(addDays(todayISO(),-i));return days
       }
@@ -155,17 +162,18 @@
       function render(){
         document.documentElement.dataset.theme=localStorage.getItem(THEME)||"dark";
         dateLabel();renderSummary();
-        $("todayView").classList.toggle("hidden",currentView!=="today");$("insightsView").classList.toggle("hidden",currentView!=="insights");
+        $("todayView").classList.toggle("hidden",currentView!=="today");$("insightsView").classList.toggle("hidden",currentView!=="insights");$("archiveView").classList.toggle("hidden",currentView!=="archive");
         $("todayTab").classList.toggle("active",currentView==="today");$("todayTab").setAttribute("aria-selected",currentView==="today");
         $("insightsTab").classList.toggle("active",currentView==="insights");$("insightsTab").setAttribute("aria-selected",currentView==="insights");
-        $("sectionTitle").textContent=currentView==="today"?"Your habits":"Your progress";
-        $("sectionHint").textContent=currentView==="today"?"A check-in is enough. Keep showing up.":"Patterns matter more than perfect streaks.";
-        if(currentView==="today")renderToday();else renderInsights();
+        $("archiveTab").classList.toggle("active",currentView==="archive");$("archiveTab").setAttribute("aria-selected",currentView==="archive");
+        $("sectionTitle").textContent=currentView==="today"?"Your habits":currentView==="insights"?"Your progress":"Archived habits";
+        $("sectionHint").textContent=currentView==="today"?"A check-in is enough. Keep showing up.":currentView==="insights"?"Patterns matter more than perfect streaks.":"Your archived habits keep their history and can be restored at any time.";
+        if(currentView==="today")renderToday();else if(currentView==="insights")renderInsights();else renderArchive();
       }
       function openForm(h){
         editing=h?h.id:null;selectedColor=h?h.color:COLORS[0];$("formTitle").textContent=h?"Edit habit":"Create a habit";$("habitName").value=h?h.name:"";$("habitDescription").value=h?h.description||"":"";
         $("habitType").value=h?h.type:"check";$("habitTarget").value=h?h.target||20:20;$("habitUnit").value=h?h.unit||"minutes":"";
-        $("weeklyTarget").value=h?h.weeklyTarget||3:3;$("habitIcon").value=h?h.icon||"✦":"✦";$("deleteHabitBtn").classList.toggle("hidden",!h);
+        $("weeklyTarget").value=h?h.weeklyTarget||3:3;$("habitIcon").value=h?h.icon||"✦":"✦";$("deleteHabitBtn").classList.toggle("hidden",!h);$("archiveHabitBtn").classList.toggle("hidden",!h);$("archiveHabitBtn").textContent=h&&h.archived?"Restore habit":"Archive habit";
         buildDays(h?h.days:[0,1,2,3,4,5,6]);buildColors();syncForm();$("habitDialog").showModal();$("habitName").focus();
       }
       function buildDays(selectedDays){$("dayPicker").innerHTML=DAYS.map((d,i)=>'<button type="button" class="day-chip '+(selectedDays.includes(i)?"selected":"")+'" data-day="'+i+'" aria-pressed="'+selectedDays.includes(i)+'">'+d+'</button>').join("")}
@@ -188,6 +196,8 @@
       }
       function saveNumber(e){e.preventDefault();const h=data.habits.find(x=>x.id===numberHabit);if(!h)return;const v=Math.max(0,Number($("numberValue").value)||0);if(v===0)delete h.records[selected];else h.records[selected]=v;save();$("numberDialog").close();render();toast(v>=h.target?"Target reached — well done":"Progress saved")}
       function editHabit(id){openForm(data.habits.find(x=>x.id===id))}
+      function archiveHabit(){if(!editing)return;const h=data.habits.find(x=>x.id===editing);h.archived=!h.archived;const restored=h.archived===false;save();$("habitDialog").close();if(restored)currentView="today";render();toast(restored?"Habit restored":"Habit archived")}
+      function restoreHabit(id){const h=data.habits.find(x=>x.id===id);if(!h)return;h.archived=false;currentView="today";save();render();toast("Habit restored")}
       function deleteHabit(){if(!editing)return;const h=data.habits.find(x=>x.id===editing);if(!confirm('Delete "'+h.name+'" and all of its history? This cannot be undone.'))return;data.habits=data.habits.filter(x=>x.id!==editing);save();$("habitDialog").close();render();toast("Habit deleted")}
       function exportData(){
         const payload={app:"HabitKit",version:1,exportedAt:new Date().toISOString(),habits:data.habits};
@@ -204,8 +214,8 @@
       }
       function setView(view){currentView=view;render()}
       $("addBtn").addEventListener("click",()=>openForm());
-      $("habitForm").addEventListener("submit",saveHabit);$("numberForm").addEventListener("submit",saveNumber);$("deleteHabitBtn").addEventListener("click",deleteHabit);
-      $("habitType").addEventListener("change",syncForm);$("todayTab").addEventListener("click",()=>setView("today"));$("insightsTab").addEventListener("click",()=>setView("insights"));
+      $("habitForm").addEventListener("submit",saveHabit);$("numberForm").addEventListener("submit",saveNumber);$("deleteHabitBtn").addEventListener("click",deleteHabit);$("archiveHabitBtn").addEventListener("click",archiveHabit);
+      $("habitType").addEventListener("change",syncForm);$("todayTab").addEventListener("click",()=>setView("today"));$("insightsTab").addEventListener("click",()=>setView("insights"));$("archiveTab").addEventListener("click",()=>setView("archive"));
       $("prevDay").addEventListener("click",()=>{selected=addDays(selected,-1);render()});$("nextDay").addEventListener("click",()=>{if(selected<todayISO()){selected=addDays(selected,1);render()}});$("todayBtn").addEventListener("click",()=>{selected=todayISO();render()});
       $("backupBtn").addEventListener("click",exportData);$("restoreBtn").addEventListener("click",()=>$("fileInput").click());$("fileInput").addEventListener("change",e=>restoreFile(e.target.files[0]));$("aboutBtn").addEventListener("click",()=>$("infoDialog").showModal());
       $("themeBtn").addEventListener("click",()=>{const next=(document.documentElement.dataset.theme==="dark"?"light":"dark");localStorage.setItem(THEME,next);render()});
@@ -213,7 +223,7 @@
         const close=e.target.closest("[data-close]");if(close){$(close.dataset.close).close();return}
         const day=e.target.closest("[data-day]");if(day){day.classList.toggle("selected");day.setAttribute("aria-pressed",day.classList.contains("selected"));return}
         const color=e.target.closest("[data-color]");if(color){selectedColor=color.dataset.color;buildColors();return}
-        const action=e.target.closest("[data-action]");if(action){if(action.dataset.action==="add")openForm();if(action.dataset.action==="check")checkHabit(action.dataset.id);if(action.dataset.action==="edit")editHabit(action.dataset.id);return}
+        const action=e.target.closest("[data-action]");if(action){if(action.dataset.action==="add")openForm();if(action.dataset.action==="check")checkHabit(action.dataset.id);if(action.dataset.action==="edit")editHabit(action.dataset.id);if(action.dataset.action==="restore")restoreHabit(action.dataset.id);return}
         if(e.target.id==="heatmapHabit"){const h=data.habits.find(x=>x.id===e.target.value);if(h)renderHeatmap(h)}
       });
       $("insightsView").addEventListener("change",e=>{if(e.target.id==="heatmapHabit"){const h=data.habits.find(x=>x.id===e.target.value);if(h)renderHeatmap(h)}});
